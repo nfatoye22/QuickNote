@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QuickNote — Notepad</title>
+
+<!-- Google AdSense -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+
+<style>
+:root {
+  --bg:#f6f7f9;
+  --panel:#ffffff;
+  --accent:#0b66ff;
+  --muted:#4b5563;
+  --mono:"Courier New", Courier, monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;width:100%;font-family:var(--mono);background:var(--bg);color:#111;}
+body{display:flex;justify-content:center;align-items:flex-start;}
+.app{flex:1;max-width:1000px;margin:12px;padding:12px;display:flex;flex-direction:column;gap:12px;}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;}
+.logo{display:flex;gap:10px;align-items:center;flex:1 1 auto;min-width:200px;}
+.badge{min-width:36px;min-height:36px;background:#000;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:16px;border-radius:4px;}
+.title{font-size:26px;font-weight:700;}
+.status{font-size:15px;color:var(--muted);}
+#clock{font-size:15px;margin-left:12px;}
+.controls{display:flex;flex:1 1 auto;justify-content:flex-end;min-width:200px;}
+.toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px;background:#fefefe;border-radius:6px;width:100%;justify-content:flex-end;border:1px solid #d1d5db;box-shadow:0 2px 8px rgba(0,0,0,0.05);}
+.toolbar button,.toolbar select{background:#e5e7eb;color:#111;border:none;padding:10px 14px;font-size:15px;cursor:pointer;border-radius:6px;}
+.toolbar button:hover,.toolbar select:hover{background:#d1d5db;}
+.toolbar button.small{padding:8px 12px;font-size:14px;}
+.editor-wrap{flex:1;min-height:65vh;background:#fff;border-radius:6px;overflow:hidden;display:flex;flex-direction:column;border:1px solid #d1d5db;box-shadow:0 2px 12px rgba(0,0,0,0.05);}
+.editor-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px;border-bottom:1px solid #d1d5db;}
+input.title-input{flex:1 1 auto;min-width:140px;border:0;padding:10px;font-size:22px;font-weight:600;background:transparent;outline:none;}
+textarea#editor{flex:1;padding:20px;border:0;font-size:18px;line-height:1.6;font-family:var(--mono);resize:none;background: linear-gradient(to bottom, #e5e7eb 1px, transparent 1px) repeat-y;background-size:100% 28px;width:100%;height:100%;color:#111;transition:all 0.2s ease;}
+.editor-bottom{display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;padding:10px;border-top:1px solid #d1d5db;font-size:15px;color:var(--muted);}
+.meta{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center;}
+#downloadTxt{padding:16px 28px;font-size:18px;font-weight:700;background:#e5e7eb;color:#111;border:none;border-radius:6px;cursor:pointer;}
+#downloadTxt:hover{background:#d1d5db;}
+.hidden{display:none;}
+input[type=file]{display:none;}
+@media(max-width:700px){.title{font-size:22px;}textarea#editor{font-size:16px;}.toolbar button,.toolbar select,#downloadTxt{width:100%;text-align:center;}}
+@media(max-width:480px){.badge{min-width:28px;min-height:28px;font-size:14px;}.title{font-size:20px;}}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- TOP AD -->
+  <div id="top-ad-container" style="width:100%;max-width:728px;margin:0 auto;text-align:center;">
+    <ins class="adsbygoogle" id="top-ad" style="display:block" data-ad-client="ca-pub-2708832535381203" data-ad-slot="4330270745" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  </div>
+
+  <div class="top">
+    <div class="logo">
+      <div class="badge">QN</div>
+      <div style="display:flex;align-items:center;">
+        <div>
+          <div class="title">QuickNote</div>
+          <div class="status">Plain-text notepad — autosave optional</div>
+        </div>
+        <div id="clock">00:00:00</div>
+      </div>
+    </div>
+    <div class="controls">
+      <div class="toolbar">
+        <button id="newBtn">New</button>
+        <label for="fileInput"><button id="openBtn" class="small">Open</button></label>
+        <input id="fileInput" type="file" accept="text/plain" />
+        <button id="saveBtn" class="small">Download</button>
+        <button id="copyBtn" class="small">Copy</button>
+        <button id="printBtn" class="small">Print</button>
+        <button id="clearBtn" class="small">Clear</button>
+        <label style="display:flex;align-items:center;gap:6px;margin-left:auto">
+          <input id="autosaveToggle" type="checkbox"> Autosave
+        </label>
+        <div id="savedIndicator" class="status">Ready</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="editor-wrap">
+    <div class="editor-top">
+      <input id="titleInput" class="title-input" placeholder="Untitled" maxlength="120">
+      <select id="fontSizeSelect">
+        <option value="14">14px</option>
+        <option value="15">15px</option>
+        <option value="16">16px</option>
+        <option value="18" selected>18px</option>
+      </select>
+      <button id="themeBtn" class="small">Toggle Theme</button>
+    </div>
+    <textarea id="editor" spellcheck="false" placeholder="Start typing..."></textarea>
+    <div class="editor-bottom">
+      <div class="meta">
+        <div id="wordCount">Words: 0</div>
+        <div id="charCount">Chars: 0</div>
+        <div id="lineCount">Lines: 1</div>
+      </div>
+      <button id="downloadTxt">Export .txt</button>
+    </div>
+  </div>
+
+  <!-- BOTTOM AD -->
+  <div id="bottom-ad-container" style="width:100%;max-width:728px;margin:0 auto;text-align:center;">
+    <ins class="adsbygoogle" id="bottom-ad" style="display:block" data-ad-client="ca-pub-2708832535381203" data-ad-slot="8902310269" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  </div>
+
+</div>
+
+<script>
+// --- QuickNote Script ---
+(function(){
+const editor=document.getElementById('editor');
+const titleInput=document.getElementById('titleInput');
+const fileInput=document.getElementById('fileInput');
+const savedIndicator=document.getElementById('savedIndicator');
+const autosaveToggle=document.getElementById('autosaveToggle');
+const newBtn=document.getElementById('newBtn');
+const saveBtn=document.getElementById('saveBtn');
+const copyBtn=document.getElementById('copyBtn');
+const printBtn=document.getElementById('printBtn');
+const clearBtn=document.getElementById('clearBtn');
+const downloadTxt=document.getElementById('downloadTxt');
+const wordCount=document.getElementById('wordCount');
+const charCount=document.getElementById('charCount');
+const lineCount=document.getElementById('lineCount');
+const fontSizeSelect=document.getElementById('fontSizeSelect');
+const themeBtn=document.getElementById('themeBtn');
+const clock=document.getElementById('clock');
+
+let autosaveInterval;
+let dark=false;
+
+// --- Counts ---
+function updateCounts(){
+  const text=editor.value;
+  wordCount.textContent='Words: '+((text.trim().match(/\S+/g)||[]).length);
+  charCount.textContent='Chars: '+text.length;
+  lineCount.textContent='Lines: '+text.split('\n').length;
+}
+
+// --- Save ---
+function markSaved(msg='Saved'){
+  savedIndicator.textContent=msg;
+  savedIndicator.style.opacity='1';
+  setTimeout(()=>savedIndicator.style.opacity='0.6',1200);
+}
+
+function saveToStorage(){
+  if(autosaveToggle.checked){
+    localStorage.setItem('quicknote.title.v1',titleInput.value);
+    localStorage.setItem('quicknote.content.v1',editor.value);
+    markSaved('Saved');
+  }
+}
+
+function startAutosave(){
+  clearInterval(autosaveInterval);
+  autosaveInterval=setInterval(saveToStorage,2000);
+}
+
+// --- Download ---
+function downloadFile(filename,text){
+  const blob=new Blob([text],{type:'text/plain'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download=filename;
+  document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+}
+
+// --- Initialize ---
+editor.value=''; titleInput.value=''; updateCounts(); markSaved('Ready');
+editor.style.fontSize = fontSizeSelect.value+'px';
+
+// --- Event Listeners ---
+editor.addEventListener('input',updateCounts);
+editor.addEventListener('input',saveToStorage);
+titleInput.addEventListener('input',saveToStorage);
+
+newBtn.addEventListener('click',()=>{if(confirm('Create new note?')){editor.value='';titleInput.value='';updateCounts();markSaved('New');}});
+fileInput.addEventListener('change',e=>{const f=e.target.files[0];if(f){const r=new FileReader();r.onload=()=>{editor.value=r.result;updateCounts();markSaved('Loaded file');};r.readAsText(f);}fileInput.value='';});
+saveBtn.addEventListener('click',()=>{downloadFile((titleInput.value||'quicknote')+'.txt',editor.value);markSaved('Downloaded');});
+downloadTxt.addEventListener('click',()=>{downloadFile((titleInput.value||'quicknote')+'.txt',editor.value);markSaved('Exported');});
+copyBtn.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(editor.value);markSaved('Copied');}catch(e){alert('Copy failed: '+e.message);}});
+printBtn.addEventListener('click',()=>{const w=window.open('','_blank');w.document.write('<pre style="white-space:pre-wrap;font-family:inherit">'+editor.value.replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]))+'</pre>');w.document.close();w.print();});
+clearBtn.addEventListener('click',()=>{if(confirm('Clear editor?')){editor.value='';updateCounts();markSaved('Cleared');}});
+autosaveToggle.addEventListener('change',()=>{if(autosaveToggle.checked) startAutosave(); else clearInterval(autosaveInterval);markSaved(autosaveToggle.checked?'Autosave on':'Autosave off');});
+fontSizeSelect.addEventListener('change',()=>{editor.style.fontSize=fontSizeSelect.value+'px';});
+
+// --- Theme Toggle ---
+themeBtn.addEventListener('click', () => {
+    dark = !dark;
+    if (dark) {
+        document.documentElement.style.setProperty('--bg','#0b1220');
+        document.documentElement.style.setProperty('--panel','#071028');
+        document.documentElement.style.setProperty('--muted','#9aa6bf');
+        document.documentElement.style.setProperty('--accent','#22d3ee');
+        editor.style.background = "linear-gradient(to bottom, #1a1f3b 1px, transparent 1px) repeat-y";
+        editor.style.color = "#ffffff";
+        clock.style.color = "#ffffff";
+    } else {
+        document.documentElement.style.setProperty('--bg','#f6f7f9');
+        document.documentElement.style.setProperty('--panel','#ffffff');
+        document.documentElement.style.setProperty('--muted','#4b5563');
+        document.documentElement.style.setProperty('--accent','#0b66ff');
+        editor.style.background = "linear-gradient(to bottom, #e5e7eb 1px, transparent 1px) repeat-y";
+        editor.style.color = "#111111";
+        clock.style.color = "#111111";
+    }
+});
+
+// --- Clock ---
+function updateClock() {
+    const now = new Date();
+    const h = String(now.getHours()).padStart(2,'0');
+    const m = String(now.getMinutes()).padStart(2,'0');
+    const s = String(now.getSeconds()).padStart(2,'0');
+    clock.textContent = `${h}:${m}:${s}`;
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// --- Keyboard Shortcuts ---
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='s'){e.preventDefault();saveBtn.click();}if((e.ctrlKey||e.metaKey)&&e.key==='b'){e.preventDefault();copyBtn.click();}});
+
+// --- Drag & Drop ---
+window.addEventListener('dragover',e=>{e.preventDefault();e.dataTransfer.dropEffect='copy';});
+window.addEventListener('drop',e=>{e.preventDefault();const f=e.dataTransfer.files&&e.dataTransfer.files[0];if(f){const r=new FileReader();r.onload=()=>{editor.value=r.result;updateCounts();markSaved('Dropped file');};r.readAsText(f);}});
+
+// --- Autosave ---
+startAutosave();
+
+// --- Rotating Ads ---
+(function(){
+  const topAdSlots = ["4330270745","6603449987","6709022070","6962542631","6170552754"];
+  const bottomAdSlots = ["8902310269","5978981067","5204368716","1265123705","6325878694"];
+  let topIndex=0, bottomIndex=0;
+  const topAd = document.getElementById("top-ad");
+  const bottomAd = document.getElementById("bottom-ad");
+  function pushAd(ad){
+      (adsbygoogle = window.adsbygoogle || []).push({});
+  }
+  function rotateTop(){topIndex=(topIndex+1)%topAdSlots.length;topAd.setAttribute("data-ad-slot",topAdSlots[topIndex]);pushAd(topAd);}
+  function rotateBottom(){bottomIndex=(bottomIndex+1)%bottomAdSlots.length;bottomAd.setAttribute("data-ad-slot",bottomAdSlots[bottomIndex]);pushAd(bottomAd);}
+  pushAd(topAd); pushAd(bottomAd);
+  setInterval(rotateTop,30000); setInterval(rotateBottom,30000);
+})();
+})();
+</script>
+</body>
+</html>
